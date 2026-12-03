@@ -36,18 +36,6 @@ section{position:relative}
 .grain{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.07;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-/* ===== power-on intro ===== */
-#power{position:fixed;inset:0;z-index:200;background:#030403;display:grid;place-items:center;transition:opacity .6s ease .15s}
-#power.off{opacity:0;pointer-events:none}
-.plate{width:132px;height:196px;border-radius:14px;background:linear-gradient(160deg,#f4f4ee,#cfd0c8);box-shadow:0 30px 80px rgba(0,0,0,.7),inset 0 -3px 0 rgba(0,0,0,.18),inset 0 2px 0 #fff;display:grid;place-items:center;position:relative}
-.plate::before,.plate::after{content:"";position:absolute;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#a9aaa2);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
-.plate::before{top:12px}.plate::after{bottom:12px}
-.rocker{width:62px;height:104px;border-radius:8px;background:linear-gradient(180deg,#fbfbf7 0%,#e2e3dc 48%,#c9cac2 52%,#ededE7 100%);box-shadow:0 6px 10px rgba(0,0,0,.25),inset 0 1px 0 #fff;transition:transform .18s cubic-bezier(.3,1.6,.5,1),background .18s;transform:perspective(300px) rotateX(16deg)}
-#power.on .rocker{transform:perspective(300px) rotateX(-16deg);background:linear-gradient(180deg,#ededE7 0%,#c9cac2 48%,#e2e3dc 52%,#fbfbf7 100%)}
-.power-hint{position:absolute;bottom:max(40px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#6c756e}
-#power .flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(228,245,59,.35),transparent 60%);opacity:0}
-#power.on .flash{animation:flash .5s ease-out}
-@keyframes flash{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
 
 /* ===== header ===== */
 header{position:fixed;top:0;left:0;right:0;z-index:50;padding:14px var(--pad);display:flex;align-items:center;justify-content:space-between;gap:16px;transition:background .3s,backdrop-filter .3s,border-color .3s;border-bottom:1px solid transparent}
@@ -87,10 +75,6 @@ body.lit .hero p.lede,body.lit .hero .ctas{opacity:1;transform:none}
 .hero-meta{position:absolute;right:var(--pad);bottom:clamp(110px,14vh,140px);z-index:2;text-align:right;color:var(--mute);font-size:14px;line-height:1.7}
 .hero-meta b{color:var(--text);font-weight:600}
 @media (max-width:860px){.hero-meta{display:none}}
-/* flicker on */
-body:not(.lit) .hero video,body:not(.lit) .hero .poster{opacity:0}
-body.lit .hero video,body.lit .hero .poster{animation:flicker 1.1s steps(1) both}
-@keyframes flicker{0%{opacity:0}8%{opacity:.8}12%{opacity:.1}20%{opacity:.9}24%{opacity:.25}34%{opacity:1}100%{opacity:1}}
 
 /* ===== strip ===== */
 .strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--ink2)}
@@ -238,13 +222,6 @@ footer.site b{color:var(--text);font-weight:600}
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
-
-<!-- power-on intro -->
-<div id="power" aria-hidden="true">
-  <div class="flash"></div>
-  <div class="plate"><div class="rocker"></div></div>
-  <div class="power-hint mono">PJ Murray &amp; Sons Electrical</div>
-</div>
 
 <header id="top">
   <a href="#" class="brand" aria-label="PJ Murray & Sons Electrical, home">
@@ -413,14 +390,8 @@ footer.site b{color:var(--text);font-weight:600}
 </div>
 
 <script>
-/* power-on intro */
-const power=document.getElementById('power');
-const lit=()=>{document.body.classList.add('lit');};
-if(matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('pjm-lit')){power.classList.add('off');lit();}
-else{
-  setTimeout(()=>power.classList.add('on'),650);
-  setTimeout(()=>{power.classList.add('off');lit();sessionStorage.setItem('pjm-lit',1)},1050);
-}
+/* headline reveal */
+requestAnimationFrame(()=>document.body.classList.add('lit'));
 
 /* header + call bar */
 const header=document.getElementById('top'),bar=document.getElementById('callbar');
